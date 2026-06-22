@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cognitive Function Tests After Brain Injury</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg:        #0d1117;
+    --surface:   #161b22;
+    --border:    #21262d;
+    --muted:     #8b949e;
+    --text:      #e6edf3;
+    --accent:    #58a6ff;
+    --accent2:   #79c0ff;
+    --neural:    #388bfd22;
+    --green:     #3fb950;
+    --purple:    #bc8cff;
+    --orange:    #f0883e;
+    --red:       #ff7b72;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── Neural network canvas ── */
+  #neural-bg {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    opacity: 0.18;
+    pointer-events: none;
+  }
+
+  /* ── Layout ── */
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ── Header ── */
+  header {
+    padding: 72px 0 56px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    line-height: 1.1;
+    font-weight: 400;
+    color: var(--text);
+    max-width: 640px;
+    margin-bottom: 20px;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent2);
+  }
+
+  .lead {
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 560px;
+    line-height: 1.8;
+  }
+
+  /* ── Nav pills ── */
+  .nav-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 36px;
+  }
+
+  .nav-pills a {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 6px 12px;
+    transition: all 0.2s;
+  }
+
+  .nav-pills a:hover {
+    color: var(--text);
+    border-color: var(--accent);
+    background: var(--neural);
+  }
+
+  /* ── Sections ── */
+  section {
+    padding: 56px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .section-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  h2 {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    color: var(--text);
+  }
+
+  /* ── Test cards ── */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .card {
+    background: var(--surface);
+    padding: 24px;
+    transition: background 0.2s;
+  }
+
+  .card:hover { background: #1c2330; }
+
+  .card-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .card h3 {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: 1.05rem;
+    font-weight: 400;
+    color: var(--text);
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .card p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  /* ── Color accents per section ── */
+  .attn .section-dot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .attn .card-label { color: var(--accent); }
+
+  .memory .section-dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .memory .card-label { color: var(--green); }
+
+  .exec .section-dot { background: var(--purple); box-shadow: 0 0 8px var(--purple); }
+  .exec .card-label { color: var(--purple); }
+
+  .lang .section-dot { background: var(--orange); box-shadow: 0 0 8px var(--orange); }
+  .lang .card-label { color: var(--orange); }
+
+  .screen .section-dot { background: var(--red); box-shadow: 0 0 8px var(--red); }
+  .screen .card-label { color: var(--red); }
+
+  /* ── Screening highlight box ── */
+  .highlight-box {
+    background: var(--neural);
+    border: 1px solid #388bfd44;
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-top: 20px;
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .highlight-box .icon {
+    font-size: 18px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .highlight-box strong { color: var(--accent2); }
+
+  /* ── Footer note ── */
+  footer {
+    padding: 40px 0;
+    text-align: center;
+  }
+
+  .footer-note {
+    font-size: 12px;
+    color: #4d5866;
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.8;
+  }
+
+  .footer-note a {
+    color: var(--muted);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .cards { grid-template-columns: 1fr; }
+    header { padding: 48px 0 40px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="neural-bg"></canvas>
+
+<div class="wrapper">
+
+  <header>
+    <div class="eyebrow">Brain Injury Recovery · Cognitive Assessment</div>
+    <h1>Tests that measure <em>how the mind</em> is healing</h1>
+    <p class="lead">After a brain injury, clinicians use standardized cognitive tests to map what's affected and track recovery over time. Here's a guide to the most common ones.</p>
+    <nav class="nav-pills">
+      <a href="#attention">Attention</a>
+      <a href="#memory">Memory</a>
+      <a href="#executive">Executive Function</a>
+      <a href="#language">Language</a>
+      <a href="#screening">Screening Tools</a>
+    </nav>
+  </header>
+
+  <!-- ATTENTION -->
+  <section id="attention" class="attn">
+    <div class="section-header">
+      <div class="section-dot"></div>
+      <h2>Attention &amp; Processing Speed</h2>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-label">Trail Making Test</div>
+        <h3>Connect the Dots</h3>
+        <p>Connect numbered or lettered dots in sequence. Part B alternates between numbers and letters, measuring mental flexibility and task-switching speed.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Digit Span</div>
+        <h3>Repeat Number Sequences</h3>
+        <p>Hear a sequence of numbers and repeat them — first forward, then backward. Tests working memory capacity and auditory attention.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Stroop Test</div>
+        <h3>Color vs. Word</h3>
+        <p>Name the ink color of color words (e.g., "RED" written in blue). The brain must suppress an automatic response — a powerful test of selective attention.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEMORY -->
+  <section id="memory" class="memory">
+    <div class="section-header">
+      <div class="section-dot"></div>
+      <h2>Memory</h2>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-label">RAVLT</div>
+        <h3>Rey Auditory Verbal Learning Test</h3>
+        <p>Learn and recall a list of 15 words across multiple trials. Measures verbal learning, immediate recall, delayed recall, and susceptibility to interference.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Rivermead Test</div>
+        <h3>Everyday Memory Tasks</h3>
+        <p>Practical tasks like remembering a name, following a route, or recalling an appointment. Designed to reflect real-world memory demands.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">BVMT-R</div>
+        <h3>Brief Visuospatial Memory Test</h3>
+        <p>Study geometric figures, then recall and draw them after a delay. Specifically targets non-verbal and spatial memory systems.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXECUTIVE FUNCTION -->
+  <section id="executive" class="exec">
+    <div class="section-header">
+      <div class="section-dot"></div>
+      <h2>Executive Function</h2>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-label">Wisconsin Card Sorting</div>
+        <h3>Adapt to Changing Rules</h3>
+        <p>Sort cards by a rule — but the rule changes without warning. Measures cognitive flexibility, the ability to update strategies, and resistance to perseveration.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Tower of London</div>
+        <h3>Plan Ahead</h3>
+        <p>Move colored disks to match a target pattern in as few moves as possible. Requires planning, sequencing, and inhibiting impulsive responses.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">FAS / Verbal Fluency</div>
+        <h3>Word Generation Speed</h3>
+        <p>Name as many words as possible starting with a given letter in 60 seconds. Tests phonemic retrieval, mental speed, and executive control of language.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LANGUAGE -->
+  <section id="language" class="lang">
+    <div class="section-header">
+      <div class="section-dot"></div>
+      <h2>Language</h2>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-label">Boston Naming Test</div>
+        <h3>Name What You See</h3>
+        <p>Name pictured objects of increasing rarity — from common items to obscure ones. Identifies word-finding difficulties (anomia) often caused by brain injury.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Token Test</div>
+        <h3>Follow Verbal Commands</h3>
+        <p>Follow increasingly complex instructions using colored shapes ("Touch the small red circle"). Sensitive to subtle receptive language deficits.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREENING -->
+  <section id="screening" class="screen">
+    <div class="section-header">
+      <div class="section-dot"></div>
+      <h2>Broad Screening Tools</h2>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-label">MoCA</div>
+        <h3>Montreal Cognitive Assessment</h3>
+        <p>A 30-point screen covering memory, attention, language, visuospatial skills, and orientation. Takes about 10 minutes. Widely used and available online.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">MMSE</div>
+        <h3>Mini-Mental State Exam</h3>
+        <p>A classic 30-point clinical screening tool. Covers orientation, recall, attention, and basic language. Common in hospital and primary care settings.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Cognistat / NCSE</div>
+        <h3>Broader Cognitive Battery</h3>
+        <p>A more comprehensive screen covering orientation, attention, language, memory, and reasoning — useful when a fuller picture is needed quickly.</p>
+      </div>
+    </div>
+
+    <div class="highlight-box">
+      <span class="icon">💡</span>
+      <div>
+        <strong>At-home option:</strong> The MoCA is the most accessible starting point for self-assessment and is freely available at <a href="https://mocacognition.com" target="_blank" rel="noopener">mocacognition.com</a>. A full neuropsychological evaluation — administered by a licensed neuropsychologist — provides a much deeper and more accurate picture of cognitive strengths and deficits.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p class="footer-note">This page is for informational purposes only and is not a substitute for professional medical advice. If you or someone you know has experienced a brain injury, consult a neurologist or neuropsychologist for proper evaluation and care.</p>
+  </footer>
+
+</div>
+
+<script>
+  // Animated neural network background
+  const canvas = document.getElementById('neural-bg');
+  const ctx = canvas.getContext('2d');
+
+  let W, H, nodes, animId;
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function initNodes(n = 55) {
+    nodes = Array.from({ length: n }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3,
+      r: Math.random() * 2 + 1,
+    }));
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    // edges
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const dx = nodes[i].x - nodes[j].x;
+        const dy = nodes[i].y - nodes[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 130) {
+          ctx.beginPath();
+          ctx.moveTo(nodes[i].x, nodes[i].y);
+          ctx.lineTo(nodes[j].x, nodes[j].y);
+          ctx.strokeStyle = `rgba(88, 166, 255, ${(1 - dist / 130) * 0.6})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+
+    // nodes
+    nodes.forEach(n => {
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(88, 166, 255, 0.7)';
+      ctx.fill();
+
+      n.x += n.vx;
+      n.y += n.vy;
+      if (n.x < 0 || n.x > W) n.vx *= -1;
+      if (n.y < 0 || n.y > H) n.vy *= -1;
+    });
+
+    animId = requestAnimationFrame(draw);
+  }
+
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!prefersReduced) {
+    resize();
+    initNodes();
+    draw();
+    window.addEventListener('resize', () => {
+      resize();
+      initNodes();
+    });
+  }
+</script>
+</body>
+</html>
